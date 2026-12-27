@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Coding Practice — Contribution Screen</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --empty: #1b222c;
+      --green-1: #0e4429;
+      --green-2: #006d32;
+      --green-3: #26a641;
+      --green-4: #39d353;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--green-4);
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .panel-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .box {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--empty);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .box.level-1 { background: var(--green-1); }
+    .box.level-2 { background: var(--green-2); }
+    .box.level-3 { background: var(--green-3); }
+    .box.level-4 { background: var(--green-4); }
+
+    .grid-wrap {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .calendar {
+      display: flex;
+      gap: 4px;
+    }
+    .day-labels {
+      display: grid;
+      grid-template-rows: repeat(7, 14px);
+      gap: 4px;
+      margin-right: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 14px;
+    }
+    .weeks {
+      display: flex;
+      gap: 4px;
+    }
+    .week {
+      display: grid;
+      grid-template-rows: repeat(7, 14px);
+      gap: 4px;
+    }
+    .cell {
+      position: relative;
+      cursor: default;
+    }
+    .cell[data-completed="true"] {
+      cursor: pointer;
+    }
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: #1f242c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      display: none;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      background: rgba(57, 211, 83, 0.15);
+      color: var(--green-4);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Daily Coding Practice — Green Box Tracker</h1>
+    <div class="subtitle">C, Python &amp; Embedded Systems / IoT • Real completed days only</div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title" id="grid-title">Contribution Grid</div>
+        <div class="legend">
+          <span>Less</span>
+          <span class="box"></span>
+          <span class="box level-1"></span>
+          <span class="box level-2"></span>
+          <span class="box level-3"></span>
+          <span class="box level-4"></span>
+          <span>More</span>
+        </div>
+      </div>
+      <div class="grid-wrap">
+        <div class="calendar">
+          <div class="day-labels">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="weeks" id="weeks"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Completed Days Log</div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Date</th>
+            <th>Language</th>
+            <th>Topic</th>
+            <th>Program</th>
+            <th>Status</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    // Add each new completed day here (kept in sync with CONTRIBUTION_TRACKER.md)
+    const entries = [
+      {
+        day: "01",
+        date: "2026-12-27",
+        language: "C",
+        topic: "Hello World",
+        program: "hello.c",
+        tested: true,
+        pushed: true,
+        notes: "First program"
+      }
+    ];
+
+    const byDate = new Map();
+    for (const e of entries) {
+      if (!byDate.has(e.date)) byDate.set(e.date, []);
+      byDate.get(e.date).push(e);
+    }
+
+    const totalDays = byDate.size;
+    const totalPrograms = entries.length;
+    const cCount = entries.filter(e => e.language === "C").length;
+    const pyCount = entries.filter(e => e.language === "Python").length;
+
+    const statsEl = document.getElementById("stats");
+    const statItems = [
+      ["Current Day", entries.length ? entries[entries.length - 1].day : "00"],
+      ["Days Practised", totalDays],
+      ["Total Programs", totalPrograms],
+      ["C Programs", cCount],
+      ["Python Programs", pyCount],
+      ["Current Streak", `${totalDays} day${totalDays === 1 ? "" : "s"}`]
+    ];
+    for (const [label, val] of statItems) {
+      const div = document.createElement("div");
+      div.className = "stat-card";
+      div.innerHTML = `<div class="stat-value">${val}</div><div class="stat-label">${label}</div>`;
+      statsEl.appendChild(div);
+    }
+
+    // Render 26 weeks (6 months) starting from the Sunday of Day 01's week
+    const startDate = new Date("2026-12-27T00:00:00");
+    startDate.setDate(startDate.getDate() - startDate.getDay());
+
+    const weeksEl = document.getElementById("weeks");
+    const tooltip = document.getElementById("tooltip");
+
+    for (let w = 0; w < 26; w++) {
+      const weekDiv = document.createElement("div");
+      weekDiv.className = "week";
+      for (let d = 0; d < 7; d++) {
+        const cur = new Date(startDate);
+        cur.setDate(startDate.getDate() + w * 7 + d);
+        const yyyy = cur.getFullYear();
+        const mm = String(cur.getMonth() + 1).padStart(2, "0");
+        const dd = String(cur.getDate()).padStart(2, "0");
+        const iso = `${yyyy}-${mm}-${dd}`;
+        const dayEntries = byDate.get(iso) || [];
+
+        const cell = document.createElement("div");
+        cell.className = "box cell";
+        if (dayEntries.length > 0) {
+          const level = Math.min(4, dayEntries.length + 2);
+          cell.classList.add(`level-${level}`);
+          cell.dataset.completed = "true";
+        }
+
+        cell.addEventListener("mouseenter", (ev) => {
+          if (dayEntries.length > 0) {
+            const summary = dayEntries.map(x => `Day ${x.day}: ${x.language} — ${x.program}`).join("<br>");
+            tooltip.innerHTML = `<strong>${iso}</strong><br>${summary}`;
+          } else {
+            tooltip.innerHTML = `<strong>${iso}</strong><br>No activity yet`;
+          }
+          tooltip.style.display = "block";
+          tooltip.style.left = `${ev.clientX + 12}px`;
+          tooltip.style.top = `${ev.clientY + 12}px`;
+        });
+        cell.addEventListener("mousemove", (ev) => {
+          tooltip.style.left = `${ev.clientX + 12}px`;
+          tooltip.style.top = `${ev.clientY + 12}px`;
+        });
+        cell.addEventListener("mouseleave", () => {
+          tooltip.style.display = "none";
+        });
+
+        weekDiv.appendChild(cell);
+      }
+      weeksEl.appendChild(weekDiv);
+    }
+
+    const logBody = document.getElementById("log-body");
+    for (const e of entries) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${e.day}</td>
+        <td>${e.date}</td>
+        <td>${e.language}</td>
+        <td>${e.topic}</td>
+        <td><code>${e.program}</code></td>
+        <td><span class="badge">Tested &amp; Pushed</span></td>
+        <td>${e.notes}</td>
+      `;
+      logBody.appendChild(tr);
+    }
+  </script>
+</body>
+</html>

@@ -12,6 +12,19 @@
 | Current coding streak | 1 day |
 | Longest coding streak | 1 day |
 
+## Activity Grid (Green = Completed)
+
+**Week of 2026-12-27**
+
+| Sun | Mon | Tue | Wed | Thu | Fri | Sat |
+|---|---|---|---|---|---|---|
+| 🟩 | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+
+- 🟩 Completed day (`2026-12-27` — Day 01: `hello.c`)
+- ⬜ Upcoming / not yet practised
+
+*(Open [`tracker.html`](./tracker.html) locally in your browser for a full interactive GitHub-style green-box contribution screen.)*
+
 Daily practice repository for **C**, **Python**, and **Embedded Systems & IoT**.
 
 ## Folder Structure
